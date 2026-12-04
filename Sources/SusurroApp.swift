@@ -165,19 +165,30 @@ struct TranscriptsView: View {
                 }) { m in
                     NavigationLink(value: m.url) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(m.title)
+                            HStack(spacing: 4) {
+                                Text(m.title)
+                                if FileManager.default.fileExists(atPath: Summarizer.file(for: m.url).path) {
+                                    Image(systemName: "text.document").foregroundStyle(.secondary)
+                                        .help("Summarised")
+                                }
+                            }
                             Text(subtitle(m)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .contextMenu { Button("Copy path") { copyPath(m.url) } }
                 }
             }
-            .toolbar {
+            .safeAreaInset(edge: .top) {
                 if !allTags.isEmpty {
-                    Picker("Tag", selection: $tagFilter) {
-                        Text("All tags").tag(String?.none)
-                        ForEach(allTags, id: \.self) { Text($0).tag(String?.some($0)) }
+                    HStack {
+                        Picker("Tag", selection: $tagFilter) {
+                            Text("All tags").tag(String?.none)
+                            ForEach(allTags, id: \.self) { Text($0).tag(String?.some($0)) }
+                        }
+                        .labelsHidden().fixedSize()
+                        Spacer()
                     }
+                    .padding(.horizontal).padding(.vertical, 6)
                 }
             }
             .navigationDestination(for: URL.self) {
@@ -203,7 +214,7 @@ struct TranscriptsView: View {
         let unnamed = m.voices.filter { transcripts.name($0.label, in: m.url) == nil }.count
         let voices = "\(m.voices.count) voice\(m.voices.count == 1 ? "" : "s")"
         let stamp = (m.details.title == nil ? "" : "\(m.stamp) · ")
-            + (m.details.tags ?? []).map { "#\($0)" }.joined(separator: " ")
+            + (m.details.tags ?? []).map { $0 }.joined(separator: " ")
             + ((m.details.tags ?? []).isEmpty ? "" : " · ")
         return stamp + (unnamed == 0 ? "\(voices) · \(m.lines) lines"
                                      : "\(unnamed) unnamed of \(voices) · \(m.lines) lines")

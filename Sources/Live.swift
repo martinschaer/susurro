@@ -1016,6 +1016,10 @@ private struct WindowOpacity: NSViewRepresentable {
         DispatchQueue.main.async {
             guard let w = view.window else { return }
             w.isOpaque = opacity >= 1
+            w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
+            w.styleMask.insert(.fullSizeContentView)
+            w.isMovableByWindowBackground = true
             w.backgroundColor = NSColor.windowBackgroundColor.withAlphaComponent(opacity)
         }
     }
